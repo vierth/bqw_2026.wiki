@@ -1,6 +1,12 @@
 # Map Tiles
 To prototype the map we will be working with individual tiles. The goal is to minimize the amount of effort needed at any one time.
 
+## Layout/naming conventions
+The 2009 edition of the map divides the tiles into three areas: East, Middle, and West. The map is laid out in rows from north to south and read from right to left. So each tile is named based on its row, area, and the place within that space.
+1E8 is the 8th tile on the east side of the first row.
+
+The images are labels 1E8.jpg, 7M4.jpg, etc. When creating tiles, textures, and materials be sure to follow this convention.
+
 ## Scale
 The map scale is roughly 1:1500 (though in local areas it can vary significantly). 
 
