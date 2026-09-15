@@ -13,3 +13,5 @@ In the modeling tool create a rectangle that is 32925 units wide (cm are the in-
 
 By default when you add a material it will be stretched and rotated so make sure while you are in the modeling mode click the ... More button and select UVs. There will be a button that says "Project UVs." In the UV Project menu select "Project Type" as "Plane" and in UV Transform set the rotation to 90.0. This will ensure the material displays properly. Click "accept" when you are done.
 
+To ensure the map tile saves properly, you will need to the go into the Actor menu on the top of the Unreal Editor Window and select "Convert Rectangle to Static Mesh."
+
