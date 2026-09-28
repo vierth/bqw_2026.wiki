@@ -11,3 +11,6 @@ Do not worry about setting up your own persistent server, we will be using a sha
 After you have installed the Lore CLI, then you can pull from the class repository to get the current status of the project.
 
 lore clone lore://[ipadress]/qianlongsworld qianlongsworld-myname --use-shared-store
+
+Create a .loreignore file and save it in the project's root folder. This should ignore .DS_Store, Binaries/, Build/, DerivedDataCache/, Intermediate/,Saved/, *.pdb, *.ilk
+
