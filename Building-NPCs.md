@@ -5,7 +5,7 @@ I have set up an infrastructure where you can easily add an NPC into our world t
 ## Creating a new Character
 1. Make a child class of BP_NPC_Base.
 
-The first step to creating a new NPC is to make a new child of BP_NPC_Base. Go to the ```Content/QianlongsWorld/NPCs/Characters``` folder and click "Add" in the Content Drawer. Choose "Blueprint class" and then search BP_NPC_Base. Name it whatever you like. Include the prefix BP_ to indicate that it is a blueprint. You can also copy the BP_NPC_Base file from the ```NPCs/Core``` folder instead.
+The first step to creating a new NPC is to make a new child of BP_NPC_Base. Go to the ```Content/QianlongsWorld/NPCs/Characters``` folder and click "Add" in the Content Drawer. Choose "Blueprint class" and then search BP_NPC_Base. Name it whatever you like (BP_MyPoet, for example). Include the prefix BP_ to indicate that it is a blueprint. You can also copy the BP_NPC_Base file from the ```NPCs/Core``` folder instead.
 
 2. Changing appearance.
 
@@ -17,12 +17,15 @@ To change the way the NPC looks you want to edit the Mesh with the skeleton icon
 
    - Adding child static mesh. You can also add things to the mesh, like a hat or something they hold. Click the "mesh" in the Components tab and click the add button. search for static mesh and add whatever you like. Click on the new static mesh and rename it. Then in the new mesh's details panel you can attach it to a part of the parent skeleton with "sockets." Go to the "Parent Socket" under "Sockets" (or search for it). You can click to go through all of the available sockets. For hats and the like use the "head" socket. For held things use "hand_r" or "hand_l". Then move the mesh into position (by default it may be in the characters body or floating in space) using the normal move, rotate, scale widgets.
 
+3. Add a default profile
+In your NPCs' Blueprint (BP_MyPoet, for example) you can set a default profile by clicking on "Class Defaults" in the toolbar along the top of the editor window. From there you can pick a profile. Come back and add this once you've created a profile (or add one of the already made profiles).
+
 ## Character profiles
 NPC behavior is set using profiles. These are data assets that contain a template for variables the NPC AI uses for things like movement speed.  
 
-Character profiles live in ```NPCs/Profiles```. To create a new profile either duplicate an already present profile or create one from scratch. If you duplicate a profile be sure to SHUT ALL OTHER PROFILES except the new one. It is very easy to accidentally edit the wrong profile.
+Character profiles live in ```NPCs/Profiles```. To create a new profile either duplicate an already present profile or create one from scratch. If you duplicate a profile be sure to SHUT ALL OTHER PROFILES except the new one before you start editing. It is very easy to accidentally edit the wrong profile.
 
-1. Create new profile by clicking "Add" in the ```NPCs/Profiles``` and search for "Data Asset" and add it. THen search for "PDA_NPCProfile" in the next window. Name it something like DA_MyNewProfile. Double click it to open.
+1. Create new profile by clicking "Add" in the ```NPCs/Profiles``` and search for "Data Asset" and add it. Then search for "PDA_NPCProfile" in the next window. Name it something like DA_MyNewProfile. Double click it to open.
 
 2. Build the NPC profile
 
@@ -52,7 +55,7 @@ The highest payoff in working with NPCs is in building complex conversations. Di
 The "Start" row is already present in the template. To add more to the conversation press the + Add button at the top. Then double click "NewRow" (or "NewRow_0" etc) to rename the row. Give it a short sensible name that describes the contents of the row.
 
 #### Adding a Dialogue to an NPC.
-You can set a dialogue for an NPC by adding it to the NPC Profile described above. If you do not do this, the NPC will not have a stored dialogue when you add it to a level.
+You can set a dialogue for an NPC by adding it to the NPC Profile described above. If you do not do this, the NPCs using this profile will not have a stored dialogue when you add it to a level.
 
 #### Dialogue Row editor
 | Variable | Description |
@@ -98,7 +101,7 @@ In order for you NPC to navigate a level that you create you will need to add a 
 Drag the NPC you created into the level. It should snap to the floor. I suggest adding a custom name to the NPC in the Outliner. Once your NPC exists in the level you can adjusts its behavior in the "Details" panel under "NPC". 
 
 ### Adding a profile
-Add the DA_Profile you created for the NPC in the details tab.
+Add the DA_Profile you created for the NPC in the details tab (unless you already set it as the class default.
 
 ### Spots and Routes
 Some profiles are designed to go to spots on the map or follow routes. 
