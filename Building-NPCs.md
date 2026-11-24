@@ -35,9 +35,12 @@ Character profiles live in ```NPCs/Profiles```. To create a new profile either d
 | Movement | Pause Time | How long the NPC makes a stop for (there is some variability built in) |
 | Movement | Spot Tag | This is used to associate an NPC with "Spots" which are waypoints profiles use |
 | Dialogue | Dialogue | The data table that holds an NPC's dialogue |
-| Dialogue | Start Row | This is the row in the data table that starts the conversation |
+| Dialogue | Start Row | The row in the data table that starts the conversation |
+| Dialogue | Greet Line | A line of text that hovers above the NPCs head |
+| Dialogue | Greet Distance | How far away the text above the head is visible |
+| Dialogue | Name Distance | How far away the NPC name is visible |
 
-
+Not all NPCs use all of the info, but we will add more as logic expands.
 
 
 ## Dialogue
@@ -46,32 +49,66 @@ The highest payoff in working with NPCs is in building complex conversations. Di
 ### Dialogues live in a Data Table
 ```NPCs/Templates``` contain a file called DT_Dialogue_Template. Copy and paste this to wherever you want to save your dialogue. Alternatively, create a new data table with the "add" menu selecting "Data Table" as the type of object. When prompted set S_DialogueLine as the structure.
 
-The "Start" row is already present in the template. Just fill out what you want the NPC to say to the player in the "Line" box. 
+The "Start" row is already present in the template. To add more to the conversation press the + Add button at the top. Then double click "NewRow" (or "NewRow_0" etc) to rename the row. Give it a short sensible name that describes the contents of the row.
 
-To add more to the conversation press the + Add button at the top. Then double click "NewRow" (or "NewRow_0" etc) to rename the row. Give it a short sensible name that describes the contents of the row.
+#### Adding a Dialogue to an NPC.
+You can set a dialogue for an NPC by adding it to the NPC Profile described above. If you do not do this, the NPC will not have a stored dialogue when you add it to a level.
 
-If you want the player to be able to respond to the NPC in various ways, use "Choices." Click the + next to choices and put the text you want displayed in ChoiceText. In NextRow you should put the name of the row you want the conversation to jump to if the player clicks that button. This the value you used to replace "NewRow"
+#### Dialogue Row editor
+| Variable | Description |
+| --- | --- |
+| Line | The text that appears in the dialogue box |
+| Choices | The responses available to the player (more info below) |
+| SetFacts | Tags that get set when the dialogue text appears. Clicking into the box brings up all available gameplay tags. You can click a tag to set it. |
+| IfFacts | If Facts | If a tag here is set, then the NPC switches to a different line |
+| ThenGoTo | The Row Name of the line to switch to if IfFacts is true |
 
-#### Memory
-NPCs can remember conversations already had or other kinds events. These are controlled using game tags. These tags can either be set manually in the unreal editor or loaded from a data table. The easiest way to do this is in the NPCs/Facts/Data data table called DT_NPCFactTags. If you want to add something for an NPC to remember in this table double click NewRow and rename it something clear. In the bottom "Gameplay Tag" section add a tag in the Tag box. It should be formated like this
-Fact.NPCName.FactToRemember
-This will create tags you can add to the conversation.
-Add a dev comment to describe what event this is remembering.
+##### Choices
+You can set as many possible responses to the NPC dialogue as you like. If you leave this blank, the template defaults to "Goodbye" and pressing it exits the conversation. To add a choice press the circled +. 
 
-#### Adding facts to the conversation
-Going back to your dialogue table you can now reference the tags you created to influence the conversation.
-In the "Choices" section you can elect to show or hide the choice based on tags being set. You can also set a tag (SetsFacts) upon the player making a certain choice.
+| Variable | Description |
+| --- | --- |
+| ChoiceText | The response text. Appears in a button so player can click on it |
+| NextRow | The row in the dialogue data table that should appear when a player clicks this choice. This is the name that you set when you changed the row name by double clicking it |
+| ShowIf | Only show the line if specific tags are already set |
+| HideIf | Hide the line if specific tags are already set |
+| SetFacts | Tags that get set when the player clicks this choice |
 
-You can set facts from the base dialogue (SetsFacts below Choices). Then you can say if certain tags are set ThenGoTo a different row. This is particularly useful for having one line of dialogue on first meeting and a different line on further interaction.
+##### "Fact"
+The tags that get set and checked in the SetFacts, IfFacts, ShowIf, and HideIf fields are gameplay tags. These allow you to modify the dialogue based on player behavior/history. You will need to create them before you can set them in your conversation. These tags can either be set manually in the unreal editor or loaded from a data table. 
 
+```NPCs/Facts/Data``` contains a data table called DT_NPCFactTags. You can add tags as rows in this table. When you add a row double click "NewRow" and give it a sensible name. 
 
-### Profiles 
-These are Data Assets that control the general characteristics of different types of NPCs. They allow you to flexibly set things like names, behavior logic profiles, speed, dialogue, and so forth. These are found in the NPCs/Profiles folder. 
-
-If you want to create a new type of NPC a profile lets you customize them.
+**Row Editor**
+| Variable | Description | Format |
+| ---| --- | --- |
+| Tag | The "Fact" Tag used to "remember" something| Fact.NPCName.Event (This creates a structure where Fact contains NPCName contains Event)|
+| Dev Comment | A description of what the tag is going to be used for, shows on hover | A string |
 
 ### State Trees
 These contain the actual logic of a particular NPC. If you want new types of behaviors you may need to create these yourself.
 
 #### State Tree Tasks
 StateTreeTaskBlueprintBase that defines a specific action (face the player, get next point on route, say something, etc).
+
+## Adding NPC to Level with Navigation
+In order for you NPC to navigate a level that you create you will need to add a Navigation Mesh to the level. You do this by searching for "Nav Mesh Bounds Volume" in the place actors tab and dragging it into your level. Scale it up so it covers where you want your NPC to be able to go. After you place it and scale it up, if you click into the viewport and press the P button it should show a green field where the NPCs can go.
+
+### Adding NPC into the level
+Drag the NPC you created into the level. It should snap to the floor. I suggest adding a custom name to the NPC in the Outliner. Once your NPC exists in the level you can adjusts its behavior in the "Details" panel under "NPC". 
+
+### Adding a profile
+Add the DA_Profile you created for the NPC in the details tab.
+
+### Spots and Routes
+Some profiles are designed to go to spots on the map or follow routes. 
+
+#### Spots
+You can add spots (```NPCs/Core/BP_NPCSpot```) by dragging the blueprint into the level. Give it a name you can remember. They can be easy to get confused when you add many to a level. I suggest creating a folder where you can put both the NPC and its associated spots.
+
+Move the spot to where you want it in the world. The arrow pointing forward indicates what direction the NPC will face when they get there. Rotate along the Z axis to get it to point in the direction you want.
+
+You associate a spot with an NPC by clicking on the NPC, scrolling to "HomeSpot" in details (under NPC/Movement) and clicking the eye dropper. Then find the spot in the level and click on it. This associates the two.
+
+#### Routes
+You can add routes (```NPCs/Core/BP_NPCRoute```) via the same process. Except the route is a spline. You can click on the white end boxes to extend the spline. Right clicking the spline between two spots will let you add another anchor. You can add as many as you like. Use the movement widget to move the spots throughout the level. As long as they are in the nav mesh, an NPC will move from anchor to anchor. Associate the two using the same approach as with a spot.
