@@ -1,7 +1,21 @@
 NB: Claude generated documentation
-# Make NPCs remember something (a new fact)
 
-A **fact** is a name like `Fact.Player.MetTeaSeller` that the game remembers once it's set. Conversations and greetings check facts to change what NPCs say. Facts are set by conversation answers, by rows, or by walking into a **fact trigger**.
+# Add a fact (something the game remembers)
+
+A **fact** is a name like `Fact.Player.MetTeaSeller` that the game remembers once it's set. There is **one memory for the whole game**, not one per NPC: any NPC or feature can check any fact.
+
+**A fact does nothing by itself.** Something has to set it, and something has to check it. Without Blueprint work, you can use:
+
+| Sets a fact | Checks a fact |
+| --- | --- |
+| a conversation choice (**Sets Facts**) | a conversation choice (**Show If** / **Hide If**) |
+| a conversation line (**Set Facts**) | a conversation line (**If Facts** → **Then Go To**) |
+| walking into a **BP_FactTrigger** | a greeting (**Show If** / **Hide If**) |
+| fast travel, for its own `Fact.Travel.*` facts | fast travel, for its own `Fact.Travel.*` facts |
+
+Anything else that should react to a fact (a door that opens, lanterns that light) needs Blueprint logic. Ask a developer; adding the fact alone won't do it.
+
+**Facts are not saved yet.** Every time you press Play, or start the game, it starts with no facts set.
 
 ## 1. Name it
 
@@ -15,8 +29,8 @@ Facts about NPCs go in the NPC fact list (section 2). Facts about the world or a
 
 ## 2. Add it to the fact list
 
-1. Lock `NPCs/Facts/Data/DT_NPCFactTags` in Lore.
-2. Open it (`NPCs/Facts/Data`). **+ Add**, double-click `NewRow`, name it (e.g. `TeaSellerMet`, no dots).
+1. `lore sync`, then lock the table: `lore lock acquire Content/QianlongsWorld/NPCs/Facts/Data/DT_NPCFactTags.uasset`.
+2. Open it (Content Browser → `NPCs/Facts/Data`). **+ Add**, double-click `NewRow`, name it (e.g. `TeaSellerMet`, no dots).
 3. **Tag** = `Fact.TeaSeller.Met`. **Dev Comment** = one sentence: what it means. It shows as a tooltip in every tag picker.
 4. **Save**. The tag now appears in every tag picker.
 
@@ -26,13 +40,13 @@ Never rename or delete a fact that's already used: conversations that use it bre
 
 ## 3. Use it
 
-**In a conversation or greeting:** pick it in Show If, Hide If, Sets Facts, If Facts… See [write-a-conversation.md](write-a-conversation.md) and [change-greetings.md](change-greetings.md).
+**In a conversation or greeting:** pick it in the fields from the table at the top. Lines and choices also have **Clears Facts**, which takes a fact away again. See [write-a-conversation.md](write-a-conversation.md) and [change-greetings.md](change-greetings.md).
 
 **When the player walks somewhere** (a fact trigger):
 
 1. Content Browser → `NPCs/Facts/Logic` → drag **BP_FactTrigger** into the level where the player passes.
 2. Scale it (**R**) so the box covers the street or doorway. It's invisible in game.
-3. **Details → Default → Set Facts → +** → pick your fact.
+3. **Details → Default → Set Facts → +** → pick your fact. To take a fact away instead, use **Remove Facts**.
 
 Only the player sets it off; NPCs walking through are ignored.
 
@@ -45,6 +59,8 @@ All facts live in the same memory, so a world fact works in conversations, greet
 | About an NPC or a conversation | `NPCs/Facts/Data/DT_NPCFactTags` | none (edited in Unreal, section 2) |
 | Fast travel unlocks (`Fact.Travel.*`) | `Features/FastTravel/Data/DT_FactTagsTravel` | `Data/FastTravel/FactTagsTravel.csv` |
 | A feature that has no list yet | **make one (4.2)** | `Data/<Feature>/FactTags<Feature>.csv` |
+
+**Fast travel facts:** don't add them here on their own. Each one belongs to a waypoint row: follow [add-fast-travel-waypoint.md](add-fast-travel-waypoint.md), which adds both.
 
 ### 4.1 Add a fact to an existing feature list
 
@@ -63,7 +79,7 @@ All facts live in the same memory, so a world fact works in conversations, greet
 
 ### 4.2 Make a fact list for a new feature
 
-Done once per feature, by one person. Example: a feature called **Festival** with facts `Fact.Festival.*`.
+Done once per feature, by one person, **after agreeing with the developer who builds the feature**: the feature's Blueprints are what set and check these facts. Example: a feature called **Festival** with facts `Fact.Festival.*`.
 
 **Make the CSV.**
 
@@ -108,7 +124,9 @@ After this, adding a fact to Festival is just 4.1.
 
 ## Test
 
-**Play**. Walk through the trigger (or click the answer), then talk to the NPC that checks the fact: its new answer or greeting appears.
+**Play**. In the same play session (facts aren't saved), walk through the trigger or pick the answer, then talk to the NPC that checks the fact: its new answer or greeting appears.
+
+Testing a feature fact before its Blueprint logic exists: give any NPC's greetings table a row with **Show If** = your fact. If that greeting appears after the trigger, the fact works. Remove the row afterwards.
 
 ## Commit
 
