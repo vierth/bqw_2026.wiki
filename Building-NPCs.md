@@ -5,7 +5,7 @@ I have set up an infrastructure where you can easily add an NPC into our world t
 ## Creating a new Character
 1. Make a child class of BP_NPC_Base.
 
-The first step to creating a new NPC is to make a new child of BP_NPC_Base. Go to the ```Content/QianlongsWorld/NPCs/Characters``` folder and click "Add" in the Content Drawer. Choose "Blueprint class" and then search BP_NPC_Base. Name it whatever you like (BP_MyPoet, for example). Include the prefix BP_ to indicate that it is a blueprint. You can also copy the BP_NPC_Base file from the ```NPCs/Core``` folder instead.
+The first step to creating a new NPC is to make a new child of BP_NPC_Base. Go to the ```Content/QianlongsWorld/NPCs/Characters``` folder and click "Add" in the Content Drawer. Choose "Blueprint class" and then search BP_NPC_Base. Name it whatever you like (BP_MyPoet, for example). Include the prefix BP_ to indicate that it is a blueprint.
 
 2. Changing appearance.
 
@@ -15,7 +15,7 @@ To change the way the NPC looks you want to edit the Mesh with the skeleton icon
 
    - Change mesh color: Create a material instance of the materials already there so way you don't change every object that uses the material already on the model. In your character click the folder icon under the material. This opens up the content browser to the material. Right click the material in the browser and click "Create Material Instance." Move the material instance to the ```NPCs/Characters/Materials``` folder and name it something like MI_MyNPCsMaterial. Open material editor by double click and play round with it. Changing the "paint tint" in the material will let you add color to the default models.
 
-   - Adding child static mesh. You can also add things to the mesh, like a hat or something they hold. Click the "mesh" in the Components tab and click the add button. search for static mesh and add whatever you like. Click on the new static mesh and rename it. Then in the new mesh's details panel you can attach it to a part of the parent skeleton with "sockets." Go to the "Parent Socket" under "Sockets" (or search for it). You can click to go through all of the available sockets. For hats and the like use the "head" socket. For held things use "hand_r" or "hand_l". Then move the mesh into position (by default it may be in the characters body or floating in space) using the normal move, rotate, scale widgets.
+   - Adding child static mesh. You can also add things to the mesh, like a hat or something they hold. Click the "mesh" in the Components tab and click the add button. search for static mesh and add whatever you like. Click on the new static mesh and rename it. Then in the new mesh's details panel you can attach it to a part of the parent skeleton with "sockets." Go to the "Parent Socket" under "Sockets" (or search for it). You can click to go through all of the available sockets. For hats and the like use the "head" socket. For held things use "hand_r" or "hand_l". Then move the mesh into position (by default it may be in the characters body or floating in space) using the normal move, rotate, scale widgets. Be sure to set the mesh's collision to "no collision" otherwise it will block things.
 
 3. Add a default profile
 In your NPCs' Blueprint (BP_MyPoet, for example) you can set a default profile by clicking on "Class Defaults" in the toolbar along the top of the editor window. From there you can pick a profile. Come back and add this once you've created a profile (or add one of the already made profiles).
@@ -47,9 +47,10 @@ Not all NPCs use all of the info, but we will add more as logic expands.
 
 
 ## Dialogue
-The highest payoff in working with NPCs is in building complex conversations. Dialogue that you want to be shared across levels should be saved in ```NPCs/Dialogues```. Dialogue that only lives in your level should live in your level folder.
+The highest payoff in working with NPCs is in building complex conversations. Dialogue that you want to be shared across levels should be saved in ```NPCs/Dialogues```. Dialogue that only lives in your level should live in your level folder. [A claude generated "make a conversation" guide lives here](Write-a-conversation)
 
 ### Dialogues live in a Data Table
+
 ```NPCs/Templates``` contain a file called DT_Dialogue_Template. Copy and paste this to wherever you want to save your dialogue. Alternatively, create a new data table with the "add" menu selecting "Data Table" as the type of object. When prompted set S_DialogueLine as the structure.
 
 The "Start" row is already present in the template. To add more to the conversation press the + Add button at the top. Then double click "NewRow" (or "NewRow_0" etc) to rename the row. Give it a short sensible name that describes the contents of the row.
@@ -98,6 +99,7 @@ StateTreeTaskBlueprintBase that defines a specific action (face the player, get 
 In order for you NPC to navigate a level that you create you will need to add a Navigation Mesh to the level. You do this by searching for "Nav Mesh Bounds Volume" in the place actors tab and dragging it into your level. Scale it up so it covers where you want your NPC to be able to go. After you place it and scale it up, if you click into the viewport and press the P button it should show a green field where the NPCs can go.
 
 ### Adding NPC into the level
+[A claude generated guide for this with more up to date instructions lives here](Placing-NPCs)
 Drag the NPC you created into the level. It should snap to the floor. I suggest adding a custom name to the NPC in the Outliner. Once your NPC exists in the level you can adjusts its behavior in the "Details" panel under "NPC". 
 
 ### Adding a profile
