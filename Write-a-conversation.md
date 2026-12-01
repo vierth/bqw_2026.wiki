@@ -57,7 +57,7 @@ Open the NPC's profile in `NPCs/Profiles` (make your own first, [make-a-new-npc.
 
 ## Optional: answers that depend on memory
 
-Each row and answer has fact fields (Gameplay Tags). Make the fact first: [add-a-fact.md](add-a-fact.md).
+Each row and answer has fact fields (Gameplay Tags). Make the fact first: [Adding-facts](Adding-facts).
 
 | On an answer | Does |
 | --- | --- |
