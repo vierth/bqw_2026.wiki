@@ -11,7 +11,7 @@ When the player comes within **Greet Distance**, the NPC shows a speech bubble. 
 
 Open the profile (`NPCs/Profiles/DA_…`) → **Greet Line** = `Tea? Fresh from Hangzhou.` → **Save**. Greet Distance must be above 0.
 
-Every NPC using this profile changes. To change only some, make a new profile: [make-a-new-npc.md](make-a-new-npc.md).
+Every NPC using this profile changes. To change only some, make a new profile: [Building NPCs](Building-NPCs).
 
 ## Greetings that change with what the player knows
 
