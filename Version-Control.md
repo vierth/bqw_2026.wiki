@@ -268,6 +268,30 @@ Only the project lead does this, or someone they ask. It makes a **new** revisio
    - **Conflicts:** a later revision changed the same files. Resolve them the same way as in a merge (section 5, step 3), using `lore revision revert resolve …`, then `lore commit`. Stuck? Run `lore revision revert abort`.
 3. Open Unreal and test. Then run `lore push` and tell the team to `lore sync`.
 
+### 6.6 Get back files you deleted
+
+Close Unreal first. A plain `lore sync main@<number>` does **not** bring deleted files back: Lore treats your deletion as your own local change and keeps it.
+
+**Deleted, not committed yet** (`lore status --scan` lists them as deleted):
+
+```sh
+lore reset Content/QianlongsWorld/NPCs/Characters      # one folder
+lore reset .                                           # everything you changed: also throws away your other unsaved edits
+```
+
+**The deletion was committed (and maybe pushed):** put the files back from a revision that still had them, then commit them again.
+
+```sh
+lore history 20 --oneline                              # find the revision before the deletion
+lore reset --revision main@<number> Content/QianlongsWorld/NPCs/Characters
+lore status --scan                                     # they show as added
+lore stage --scan .
+lore commit "Restore NPC characters deleted in main@<number+1>"
+lore push
+```
+
+**Just to look at the old state** (not to keep working): `lore sync main@<number> --reset` puts every file back exactly as it was in that revision. `--reset` throws away **all** your local changes, so save anything you need first. Return with `lore sync main@LATEST`.
+
 Don't use `lore revision restore`. It makes the old revision the newest one and throws away **every** revision after it, including other students' good work.
 
 ## 7. When things go wrong
@@ -280,9 +304,127 @@ Don't use `lore revision restore`. It makes the old revision the newest one and 
 | You changed a file without locking it, and it's locked by someone else | Don't push it. `lore reset <file>` to throw your change away, and redo it later. |
 | Unreal asks to rebuild missing modules (HutongLayout, PlaceLabels) after a sync | A plugin was updated. Don't go back to an earlier version for this: click **No** and ask the project lead for the rebuilt plugin. |
 | You committed something wrong (not pushed yet) | `lore reset --revision <earlier-revision> <file>`, then commit again. |
+| Deleted files by mistake; `lore sync main@<number>` doesn't bring them back | Section 6.6: `lore reset <folder>` (not committed) or `lore reset --revision main@<number> <folder>` (committed). |
 | Project broke after `lore sync` | Section 6: go back on your own computer with `lore sync main@<number>`, then find the bad revision. |
 | A bad revision is already on `main` | Section 6.4 (one file) or 6.5 (`lore revision revert`, project lead). |
+| `Disconnected from server`, `transport error` or `Connection to lores://… failed` | Section 7.1. |
+| `Unable to switch branch when there is a staged state`, or you edited files on the wrong branch | Section 7.2. |
 | Lore asks you to log in again | `lore login lores://<server-address>:41337` |
 | Unreal opens with "missing asset" errors after a sync | Someone pushed a Blueprint without the asset it uses. Ask them to stage and push the missing file. |
 
+### 7.1 Can't reach the server
 
+Every command that talks to the server (`sync`, `push`, `auth info`, sometimes `stage`) fails with something like:
+
+```
+[Error] Disconnected from server
+  ... gRPC connection to http://10.17.40.134:41337/ failed: transport error
+```
+
+or
+
+```
+[Warn] Connection to lores://<server-address>:41337 failed
+[Error] Disconnected from server
+  ... Failed to deserialize file metadata block
+  ... Failed to add a node to revision tree
+```
+
+The second one appears during `lore stage`: Lore needed a piece of data from the server and couldn't get it. Your project is not damaged. Fix the connection and run the command again.
+
+**1. Check which address your copy uses.** In the project folder:
+
+- Mac: `cat .lore/config.toml`
+- Windows: `Get-Content .lore\config.toml`
+
+The first line is `remote_url = "…"`. It must be **exactly** the address the project lead gave you, starting with `lores://` (with an **s**: the encrypted connection). An address starting with `lore://`, or a different number such as `10.x.x.x`, is wrong: it is an old or internal address that only works on some networks.
+
+**2. Fix a wrong address.** This version of Lore has no command for it, so edit the file:
+
+1. Close Unreal.
+2. Open the file in a text editor: Mac `open -e .lore/config.toml`, Windows `notepad .lore\config.toml`.
+3. Change only the first line to `remote_url = "lores://<server-address>:41337"`, with the real address. Leave `identity = …` as it is. Save and close.
+4. Run `lore auth info`. It should print your **ID** and **Name**. If it asks for a login or says there's no token, run `lore login lores://<server-address>:41337`.
+
+**3. The address is right but it still fails: test the network.**
+
+- Mac: `nc -z -G 3 <server-address> 41337`. It should print **succeeded**.
+- Windows (PowerShell): `Test-NetConnection <server-address> -Port 41337`. It should say **TcpTestSucceeded : True**.
+
+If the test fails, the network or your computer is blocking the connection:
+
+- Guest and public Wi-Fi often block unusual ports. Switch to the university network, or connect with the university VPN. A phone hotspot is a quick way to check: if it works there, the Wi-Fi is the problem.
+- **Windows:** Windows Firewall or antivirus may be blocking `lore.exe`. Open **Windows Security → Firewall & network protection → Allow an app through firewall** and allow `lore`.
+- If the test fails for **everyone**, the server is down: tell the project lead.
+
+If the test succeeds, it was a dropped connection. Run the failed command again.
+
+### 7.2 Changes on the wrong branch, or "Unable to switch branch when there is a staged state"
+
+**What happened:** you edited files while on the wrong branch (usually `main` instead of your own), maybe ran `lore sync` or `lore stage` there, and now `lore branch switch <your-branch>` says:
+
+```
+[Error] invalid arguments: Unable to switch branch when there is a staged state
+```
+
+Lore won't switch while anything is **staged** (picked for the next commit). Syncing with unsaved edits on disk can also leave **conflicts** ("Changes in conflict" in `lore status`), and those count as staged too.
+
+**If you didn't push, nothing on the server is affected.** Only your computer needs cleaning up. If you did push to the wrong branch, stop and tell the project lead (section 6.5).
+
+1. **Close Unreal.**
+2. **Go to the project root**, the folder that holds `QianlongsWorld.uproject` and the hidden `.lore` folder:
+
+   ```sh
+   cd <path-to>/QianlongsWorld
+   ls -a                          # Windows: dir -Force
+   ```
+
+   You must see `.lore` in the list. Running the next commands inside a subfolder (e.g. `Content/QianlongsWorld/Levels/<YourLevel>`) only touches that folder, which is why `lore unstage` there says **No changes unstaged**.
+3. **Look at what's staged and changed:**
+
+   ```sh
+   lore status --scan
+   ```
+
+   Read the list. Files under **Changes not staged** that you made on purpose (your own Blueprints, levels) are work you may want to keep.
+4. **Save anything you want to keep** outside the project. Mac:
+
+   ```sh
+   mkdir -p ~/Desktop/lore-backup
+   cp Content/QianlongsWorld/<path>/BP_MyThing.uasset ~/Desktop/lore-backup/
+   ```
+
+   Windows: `mkdir $HOME\Desktop\lore-backup`, then `copy Content\QianlongsWorld\<path>\BP_MyThing.uasset $HOME\Desktop\lore-backup\`. Note where each file came from.
+5. **Unstage everything:**
+
+   ```sh
+   lore unstage .
+   lore status
+   ```
+
+   The staged files and **Changes in conflict** should be gone. If conflicts are still listed, run `lore unstage --force .` and check again.
+6. **Preview the switch, then switch and throw away the stray edits:**
+
+   ```sh
+   lore branch switch <your-branch> --reset --dry-run
+   lore branch switch <your-branch> --reset
+   ```
+
+   The dry run lists what would change without touching anything. `--reset` makes every file match your branch, which discards the edits you made on the wrong branch. That's why step 4 comes first.
+7. **Check:**
+
+   ```sh
+   lore status --scan
+   ```
+
+   It should list nothing (or only work that belongs on your branch).
+8. **Put back what you saved**, if it belongs on your branch: copy it from `lore-backup` into the same folder it came from, open Unreal to check it, then lock (if it's an existing shared file), stage, commit and push as in section 2.
+9. **Release locks** you took on the wrong branch: `lore lock query --owner <your-name>`, then `lore lock release --branch main <file>` for each. Locks belong to a branch (section 4).
+
+**Still stuck after step 5 or 6:** make a fresh copy instead of repairing this one. Your branch is safe on the server.
+
+1. Clone into a **new** folder: `lore clone lores://<server-address>:41337 QianlongsWorld-fresh`, then `cd QianlongsWorld-fresh` and `lore branch switch <your-branch>`.
+2. Open its `QianlongsWorld.uproject` and check your work is there.
+3. Copy back anything from `lore-backup`. Delete the old folder only after the new one works.
+
+**Avoid it next time:** run `lore status` before you start; its first line says which branch you're on. Keep the project where `lore clone` put it, not in a copied or unzipped folder (e.g. `Downloads/qianlongsworld/qianlongsworld`).
