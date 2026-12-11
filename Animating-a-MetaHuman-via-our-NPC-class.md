@@ -1,3 +1,5 @@
+NB: claude generated documentation.
+
 # Make a MetaHuman hero NPC
 
 Use this to give a **hero NPC** (a named character the player talks to) a MetaHuman look. 5–10 minutes plus the download/assembly wait. You don't build any Blueprint logic: `NPCs/Core/BP_NPC_MetaHuman` does the work. It must already exist (made once with the [MetaHuman hero guide](../metahuman-npc.md), Parts 1–3). If it doesn't, stop and ask.
